@@ -139,6 +139,75 @@ class CompanyTemplateTest extends TestCase
         }
     }
 
+    #[DataProvider('themes')]
+    public function test_hub_menampilkan_pilihan_template_header_hanya_untuk_app_code_berdaftar(string $theme): void
+    {
+        config(['app.themes' => $theme]);
+        $this->asHub();
+
+        $html = $this->get(route('master.company.edit', $this->companyId))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="template-header-list" data-app-code="APP32"', $html);
+        $this->assertStringContainsString('<option value="default">Bawaan: tabel bergaris Form No/Rev/Issued/Page</option>', $html);
+        $this->assertStringContainsString('<option value="me">Meindo: logo + motto kiri, ISO + No. Form kanan</option>', $html);
+        $this->assertStringContainsString('template-header-help" data-app-code="APP32"', $html);
+        $this->assertStringContainsString('<code>me</code> = Meindo: logo + motto kiri, ISO + No. Form kanan', $html);
+        $this->assertStringContainsString('Angka (bawaan 1), kosong, atau nama lain = aplikasi memakai header bawaan per kode company.', $html);
+        $this->assertStringNotContainsString('data-app-code="APP09"', $html);
+        $this->assertStringContainsString('function renderHeaderHelp(key)', $html);
+    }
+
+    #[DataProvider('themes')]
+    public function test_aplikasi_penyalin_menampilkan_bantuan_template_header_tanpa_datalist(string $theme): void
+    {
+        config(['app.themes' => $theme]);
+        $this->asCopyApp();
+
+        $html = $this->get(route('master.company.show', $this->companyId))->assertOk()->getContent();
+
+        $this->assertStringContainsString('template-header-help" data-app-code="APP32"', $html);
+        $this->assertStringContainsString('<code>default</code> = Bawaan: tabel bergaris Form No/Rev/Issued/Page', $html);
+        $this->assertStringNotContainsString('<datalist', $html);
+    }
+
+    public function test_pilihan_template_header_mengikuti_config(): void
+    {
+        $this->asHub();
+        config(['MasterCrudConfig.COMPANY_TEMPLATE_HEADERS' => [
+            'APP09' => ['gudang' => 'Gudang: logo kiri', ' ' => 'nama kosong dibuang', 'rusak' => ['bukan teks']],
+            'APP27' => 'bukan daftar',
+        ]]);
+
+        $this->assertSame(['APP09' => ['gudang' => 'Gudang: logo kiri']], CompanyTemplate::headerOptions());
+
+        $html = $this->get(route('master.company.edit', $this->companyId))->assertOk()->getContent();
+        $this->assertStringContainsString('<option value="gudang">Gudang: logo kiri</option>', $html);
+        $this->assertStringContainsString('template-header-help" data-app-code="APP09"', $html);
+        $this->assertStringNotContainsString('data-app-code="APP32"', $html);
+
+        config(['MasterCrudConfig.COMPANY_TEMPLATE_HEADERS' => []]);
+        $html = $this->get(route('master.company.edit', $this->companyId))->assertOk()->getContent();
+        $this->assertStringNotContainsString('<datalist', $html);
+        $this->assertStringNotContainsString('template-header-help"', $html);
+    }
+
+    public function test_hub_menyimpan_template_header_teks_dan_angka_apa_adanya(): void
+    {
+        $this->asHub();
+        $template = $this->template();
+        $template['APP32']['template_header'] = 'me';
+        $template['APP09']['template_header'] = 1;
+
+        $this->post(route('master.company.update_template_json', $this->companyId), [
+            'template_json' => json_encode($template),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $saved = $this->template();
+        $this->assertSame('me', $saved['APP32']['template_header']);
+        $this->assertSame(1, $saved['APP09']['template_header']);
+        $this->assertSame('FM-PGD-B01-001', $saved['APP32']['form_no']['spb']);
+    }
+
     public function test_aplikasi_penyalin_menolak_simpan_template(): void
     {
         $this->asCopyApp();

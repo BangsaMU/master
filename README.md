@@ -354,6 +354,15 @@ Kartu **Template JSON** di form company (`master/company/{id}` dan `/edit`, tiga
   `/edit` company juga hanya baca bila `MASTER_DIRECT_EDIT=false` (dulu tombol Submit tampil lalu ditolak middleware app).
 - **Membaca logo di aplikasi** (mis. header Req-Slip SPB): `CompanyTemplate::logoUrls($company->template_json, $appCode)`
   mengembalikan `['logo_2' => url, 'iso' => url]` milik aplikasi itu, hanya URL http(s); kosong = pakai default aplikasi.
+- **Bantuan isian Template Header** (sejak v3.27.0): `MasterCrudConfig.COMPANY_TEMPLATE_HEADERS` = per App Code daftar
+  nama template => keterangan (bawaan paket: `APP32` = `default` "Bawaan: tabel bergaris Form No/Rev/Issued/Page" dan
+  `me` "Meindo: logo + motto kiri, ISO + No. Form kanan"; dibaca `CompanyTemplate::headerOptions()`). Isian tetap teks
+  bebas; untuk App Code Key terpilih (ikut berganti saat dropdown berubah) form memasang `<datalist>` nama template dan
+  teks bantuan "Angka (bawaan 1), kosong, atau nama lain = aplikasi memakai header bawaan per kode company". Tampilan
+  hanya baca menampilkan teks bantuan tanpa datalist; App Code tanpa daftar = tanpa bantuan. Format simpanan tidak
+  berubah: angka disimpan integer, teks disimpan string apa adanya, artinya ditentukan aplikasi pemilik App Code (SPB:
+  `App\Services\Pdf\PdfHeaderTemplate`). Aplikasi yang menerbitkan `MasterCrudConfig` dan mengisi kunci ini menimpa seluruh
+  daftar (config digabung level atas).
 
 ## Upload Logo Company: File Dulu, Database Belakangan (sejak v3.8.3)
 

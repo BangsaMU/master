@@ -17,6 +17,8 @@ use Throwable;
  * - Gambar header PDF per aplikasi (motto = logo_2, ISO) disimpan sebagai URL http(s) hasil upload ke master_gallery.
  *   Yang disimpan URL, bukan id gallery, karena master_gallery tidak ikut sync ke aplikasi penyalin. Logo utama tetap
  *   kolom company_logo_id (Company Logo).
+ * - Isian template_header tetap teks bebas (angka disimpan integer); pilihan nama template per aplikasi untuk bantuan form
+ *   ada di config MasterCrudConfig.COMPANY_TEMPLATE_HEADERS (headerOptions()), artinya ditentukan aplikasi itu.
  */
 final class CompanyTemplate
 {
@@ -76,6 +78,38 @@ final class CompanyTemplate
     public static function appLabel(string $code, array $names): string
     {
         return isset($names[$code]) && $names[$code] !== '' ? $code.' | '.$names[$code] : $code;
+    }
+
+    /**
+     * Pilihan isian Template Header per App Code dari config MasterCrudConfig.COMPANY_TEMPLATE_HEADERS, untuk bantuan di
+     * form company (datalist + teks). Nama template kosong atau keterangan bukan teks dibuang; App Code tanpa pilihan
+     * tidak ikut (form tanpa bantuan).
+     *
+     * @return array<string, array<string, string>> mis. ['APP32' => ['default' => 'Bawaan: ...', 'me' => 'Meindo: ...']]
+     */
+    public static function headerOptions(): array
+    {
+        $config = config('MasterCrudConfig.COMPANY_TEMPLATE_HEADERS');
+        if (! is_array($config)) {
+            return [];
+        }
+
+        $options = [];
+        foreach ($config as $app => $choices) {
+            $app = trim((string) $app);
+            if ($app === '' || ! is_array($choices)) {
+                continue;
+            }
+            foreach ($choices as $name => $description) {
+                $name = trim((string) $name);
+                if ($name === '' || ! is_scalar($description)) {
+                    continue;
+                }
+                $options[$app][$name] = trim((string) $description);
+            }
+        }
+
+        return $options;
     }
 
     /**

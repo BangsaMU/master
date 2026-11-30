@@ -156,6 +156,7 @@
                             <div class="form-group mb-3">
                                 <label for="field_template_header">Template Header</label>
                                 <input type="text" class="form-control" id="field_template_header" required>
+                                @include('master::partials.company-template-header-help', ['helpClass' => 'form-text text-muted small'])
                             </div>
                         </div>
 

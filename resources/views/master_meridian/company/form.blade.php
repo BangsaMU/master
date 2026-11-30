@@ -185,6 +185,7 @@
                             <div class="field flex flex-col gap-1">
                                 <label class="field__label text-sm font-medium text-foreground" for="field_template_header">Template Header</label>
                                 <input type="text" class="input w-full" id="field_template_header" required>
+                                @include('master::partials.company-template-header-help', ['helpClass' => 'text-xs text-muted'])
                             </div>
                         </div>
 

@@ -622,6 +622,7 @@ class CompanyController extends Controller
         $templateEditable = ! $this->readonly && CompanyTemplate::editableHere();
         $appNames = CompanyTemplate::appNames();
         $logoFields = CompanyTemplate::LOGO_FIELDS;
+        $headerOptions = CompanyTemplate::headerOptions();
         $masterEditUrl = $param && ! $templateEditable && MasterEditLink::allowed('company', 'update', $param)
             ? MasterEditLink::url('company', $param->id)
             : null;
@@ -662,7 +663,7 @@ class CompanyController extends Controller
         $data['page']['logs'] = app(ActivityLogService::class)->forSlug('company', $id);
 
         return view('master::master'.config('app.themes').'.'.$this->sheet_slug.'.form', compact(
-            'data', 'param', 'templateData', 'appCode', 'templateEditable', 'appNames', 'logoFields', 'masterEditUrl'
+            'data', 'param', 'templateData', 'appCode', 'templateEditable', 'appNames', 'logoFields', 'headerOptions', 'masterEditUrl'
         ));
     }
 

@@ -2,6 +2,7 @@
     Script kartu Template JSON di form company (tema master, master_tabler, master_meridian).
     Variabel: $templateData, $templateEditable (false = hanya baca, aplikasi selain Master Data), $appNames (kode => nama
     master_apps, label "kode | nama"), $ui (kelas CSS baris/grup buatan JS, beda per tema).
+    Bantuan Template Header (datalist + teks dari partials.company-template-header-help) dipasang per App Code Key terpilih.
     Nilai template diisi lewat properti DOM (bukan innerHTML) karena isinya data dari aplikasi Master Data.
 --}}
 @php
@@ -22,6 +23,7 @@
         const templateJsonInput = document.getElementById('template_json_input');
         const logoKeyInput = document.getElementById('logo_pdf_key');
         const emptyNote = document.getElementById('template-empty-note');
+        const templateHeaderEl = document.getElementById('field_template_header');
 
         function sampleTemplate() {
             return {
@@ -242,8 +244,28 @@
             });
         }
 
+        /* bantuan Template Header (partials.company-template-header-help): datalist + teks milik App Code Key terpilih,
+           App Code tanpa daftar = tanpa bantuan */
+        function renderHeaderHelp(key) {
+            let listId = '';
+            document.querySelectorAll('.template-header-list').forEach(list => {
+                if (list.dataset.appCode === key) listId = list.id;
+            });
+            if (templateHeaderEl) {
+                if (listId) {
+                    templateHeaderEl.setAttribute('list', listId);
+                } else {
+                    templateHeaderEl.removeAttribute('list');
+                }
+            }
+            document.querySelectorAll('.template-header-help').forEach(help => {
+                help.style.display = help.dataset.appCode === key ? '' : 'none';
+            });
+        }
+
         function loadKeyData(key) {
             document.querySelectorAll('.custom-dynamic-field-group').forEach(el => el.remove());
+            renderHeaderHelp(key);
 
             if (!templateData[key]) {
                 if (!editable) {
@@ -264,7 +286,6 @@
 
             const formatDateEl = document.getElementById('field_format_date');
             if (formatDateEl) formatDateEl.value = data.format_date || '';
-            const templateHeaderEl = document.getElementById('field_template_header');
             if (templateHeaderEl) templateHeaderEl.value = data.template_header !== undefined ? data.template_header : (editable ? 1 : '');
 
             dynamicFields.forEach(fieldName => renderFieldContainer(fieldName, data[fieldName]));

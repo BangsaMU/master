@@ -75,6 +75,18 @@ return [
     // menurut company pemilik project (Project Code) / company baris (Project Code Client). Kosong (bawaan) = semua kena.
     'PROJECT_CODE_MAX_LENGTH_EXEMPT' => env('MASTER_PROJECT_CODE_MAX_LENGTH_EXEMPT', ''),
 
+    // pilihan isian Template Header di kartu Template JSON form company (sejak v3.27.0), per App Code Key: nama template
+    // => keterangan. Hanya bantuan (datalist + teks di bawah isian): isian tetap teks bebas, angka disimpan integer, teks
+    // disimpan string, dan arti isian ditentukan aplikasi pemilik App Code (SPB APP32: App\Services\Pdf\PdfHeaderTemplate,
+    // nama template = template itu; angka/kosong/nama lain = header bawaan per kode company). App Code tanpa daftar = tanpa
+    // bantuan. App yang menerbitkan config ini dan mengisi kunci ini menimpa seluruh daftar (config digabung level atas).
+    'COMPANY_TEMPLATE_HEADERS' => [
+        'APP32' => [
+            'default' => 'Bawaan: tabel bergaris Form No/Rev/Issued/Page',
+            'me' => 'Meindo: logo + motto kiri, ISO + No. Form kanan',
+        ],
+    ],
+
     // middleware route api/get*byparams (select2); default wajib login. ['api'] = publik (batas tabel/kolom tetap berlaku)
     'SELECT2_MIDDLEWARE' => ['web', 'auth'],
     // tabel yang boleh dibaca api/get{tabel}byparams (pola Str::is, mis. 'master_*'); kosong = semua kecuali SELECT2_DENY_TABLES
