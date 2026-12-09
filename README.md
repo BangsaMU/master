@@ -61,6 +61,13 @@ Link viewer annotation tanpa token statis `md5(email)` dan tanpa cek cookie lint
 (perilaku lama). Pakai helper `annotation_launch_url($fileUrl, $callback)` di app. Detail dan langkah
 aktivasi: [docs/annotation-launch-token.md](docs/annotation-launch-token.md).
 
+## Stamp Gambar per Lingkup untuk Viewer Annotation (sejak v3.28.0 / v2.5.0, opt-in)
+
+Tool Stamp di viewer annotation dengan gambar milik satu lingkup (mis. stamp per proyek). Gambar disimpan di disk dan
+tabel `annotation_stamps` app masing-masing; server annotation menerima daftar stamp lewat `user.stamps` di
+`api/getcurrentuser` dan memuat gambar dari `GET api/annotation-stamp/{stamp}` (URL bertanda tangan). Aktif dengan
+`ANNOTATION_STAMPS_ENABLED=true`. Detail: [docs/annotation-stamp.md](docs/annotation-stamp.md).
+
 ## Pemilik Data Multi Aplikasi + Multi Company (sejak v3.0)
 
 - **Pemilik data:** baris master dimiliki (`app_code`, `company_id`). APP03 + company 0 = data bersama; APPxx + 0 =
