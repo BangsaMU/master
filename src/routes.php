@@ -140,6 +140,15 @@ Route::prefix('api')
         Route::get('/getMaster-{tabel}/{id?}', [\Bangsamu\Master\Controllers\MasterController::class, 'getMaster'])
             ->name('get-Mastertabel');
 
+    });
+
+/*
+ * dropdown select2 / list data master: wajib login (dulu grup api tanpa auth, siapa saja bisa membaca tabel apa pun
+ * termasuk password + api_token master_user). Middleware bisa diganti lewat MasterCrudConfig.SELECT2_MIDDLEWARE;
+ * batas tabel/kolom (TableAccessPolicy) tetap berlaku.
+ */
+Route::prefix('api')
+    ->middleware(config('MasterCrudConfig.SELECT2_MIDDLEWARE', ['web', 'auth']))->group(function () {
         /*list data master*/
         Route::get('getitemcodebyparams', [\Bangsamu\Master\Controllers\ApiController::class, 'getItemCodeByParams'])
             ->name('getitemcodebyparams');

@@ -30,10 +30,18 @@ return [
         'master_uom' => ['read_uom'],
         'master_vendor' => ['read_vendor'],
     ],
-    // kolom tambahan yang tidak ikut export (password, remember_token, api_token selalu dibuang)
+    // kolom tambahan yang tidak ikut export, select2, maupun api/get-{tabel} (password, remember_token, api_token selalu dibuang)
     'SELECT2_HIDDEN_COLUMNS' => ['two_factor_secret', 'two_factor_recovery_codes'],
 
     // route crud/{table} (CRUD tabel generik, hanya is_admin): tabel yang boleh dibuka; kosong = semua 404
     'CRUD_TABLES' => [],
+
+    // middleware route api/get*byparams (select2); default wajib login. ['api'] = publik (batas tabel/kolom tetap berlaku)
+    'SELECT2_MIDDLEWARE' => ['web', 'auth'],
+    // tabel yang boleh dibaca api/get{tabel}byparams (pola Str::is, mis. 'master_*'); kosong = semua kecuali SELECT2_DENY_TABLES
+    'SELECT2_TABLES' => [],
+    // tabel tambahan yang ditolak (selain sessions, *token*, jobs, cache, migrations, telescope_*, dll. yang selalu ditolak)
+    // kolom rahasia tambahan untuk select2 dan api/get-{tabel}: SELECT2_HIDDEN_COLUMNS di atas
+    'SELECT2_DENY_TABLES' => [],
 
 ];
