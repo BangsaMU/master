@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserDetail;
 use Bangsamu\LibraryClay\Controllers\LibraryClayController;
 use Bangsamu\Master\Services\AnnotationLaunchTokenService;
+use Bangsamu\Master\Services\AnnotationStampService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -1368,6 +1369,9 @@ class ApiAnnotationController extends Controller
 
         // dd($getRouting,config('app.HAVE_ROUTING'));
 
+        // stamp per lingkup (opt-in, lihat docs/annotation-stamp.md); null = field `stamps` tidak dikirim
+        $stamps = app(AnnotationStampService::class)->forViewer($request, $user, $permission);
+
         $value = true;
         // dd($permission,$code_number,$getRouting,$user);
         // $signature = UserDetail::select('field_value')->where('field_key','signature')->where('user_id',$user_id)->first();
@@ -1394,7 +1398,7 @@ class ApiAnnotationController extends Controller
                     // 'signature_url' => public_path() . 'img/signature/signature.png'
                     'signature_url' => $signature_url,
                     'paraf_url' => $paraf_url,
-                ],
+                ] + ($stamps === null ? [] : ['stamps' => $stamps]),
                 'session' => [
                     'logged_in' => auth()->check(),
                     'user' => auth()->user(),

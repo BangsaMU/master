@@ -35,6 +35,8 @@ class MasterPackageServiceProvider extends ServiceProvider
             return new \Bangsamu\Master\Services\MasterItemSyncService;
         });
 
+        $this->app->singleton(\Bangsamu\Master\Services\AnnotationStampService::class);
+
         $this->app->singleton(\Bangsamu\Master\Services\MasterDataSyncService::class, function ($app) {
             return new \Bangsamu\Master\Services\MasterDataSyncService;
         });
@@ -56,6 +58,10 @@ class MasterPackageServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/routes.php');
         // migration paket (mis. app_code di master_department) ikut `php artisan migrate` app pemasang
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        // tabel stamp annotation hanya untuk app yang menyalakan fiturnya (AnnotationConfig.stamps.ENABLED)
+        if (app(\Bangsamu\Master\Services\AnnotationStampService::class)->enabled()) {
+            $this->loadMigrationsFrom(__DIR__.'/database/migrations-annotation-stamps');
+        }
         $this->publishes([
             __DIR__.'/../resources/config/MasterConfig.php' => config_path('MasterConfig.php'),
         ]);

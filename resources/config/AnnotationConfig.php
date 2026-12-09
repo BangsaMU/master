@@ -25,4 +25,24 @@ return [
         /* host tambahan (dipisah koma) yang boleh dipakai di file_url / callback, selain host app sendiri */
         'ALLOWED_HOSTS' => env('ANNOTATION_ALLOWED_HOSTS', ''),
     ],
+
+    /*
+    | Stamp gambar per lingkup (mis. per proyek) untuk tool Stamp viewer annotation. Gambar disimpan di disk app ini
+    | sendiri (tidak dibagi lintas app); yang dipakai bersama hanya kode endpoint-nya. Opt-in: tabel annotation_stamps
+    | baru dibuat `php artisan migrate` bila ENABLED = true. Lihat docs/annotation-stamp.md.
+    */
+    'stamps' => [
+        'ENABLED' => env('ANNOTATION_STAMPS_ENABLED', false),
+        /* disk dan folder penyimpanan gambar stamp milik app */
+        'DISK' => env('ANNOTATION_STAMPS_DISK', 'local'),
+        'DIRECTORY' => env('ANNOTATION_STAMPS_DIRECTORY', 'annotation-stamps'),
+        /* URL dasar app yang dijangkau server annotation untuk memuat gambar; kosong = url('/') */
+        'BASE_URL' => env('ANNOTATION_STAMPS_BASE_URL'),
+        /* ukuran file gambar maksimal (KB) */
+        'MAX_KB' => env('ANNOTATION_STAMPS_MAX_KB', 2048),
+        /* kelas Bangsamu\Master\Contracts\AnnotationStampScopeResolver untuk api/getcurrentuser bawaan paket;
+           null = getcurrentuser paket tidak mengirim stamp (app yang punya getcurrentuser sendiri memanggil
+           AnnotationStampService::toolbar()) */
+        'SCOPE_RESOLVER' => null,
+    ],
 ];

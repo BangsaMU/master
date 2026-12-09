@@ -244,6 +244,10 @@ Route::prefix('api')->group(function () {
     Route::get('getcurrentuser', [\Bangsamu\Master\Controllers\ApiAnnotationController::class, 'getcurrentuser'])->name('getcurrentuser');
     Route::get('getSignature', [\Bangsamu\Master\Controllers\ApiAnnotationController::class, 'getSignature'])->name('getSignature');
     Route::get('getParaf', [\Bangsamu\Master\Controllers\ApiAnnotationController::class, 'getParaf'])->name('getParaf');
+    /* gambar stamp per lingkup (URL bertanda tangan dari AnnotationStampService, lihat docs/annotation-stamp.md) */
+    Route::get('annotation-stamp/{stamp}', [\Bangsamu\Master\Controllers\AnnotationStampController::class, 'image'])
+        ->whereNumber('stamp')
+        ->name('annotation.stamp.image');
 });
 
 Route::middleware(['web', 'auth'])->group(function () {
