@@ -39,7 +39,9 @@ Route::middleware(['web', 'auth'])->prefix('master-sync')->name('master.sync.')-
     Route::post('channel-auth', [\Bangsamu\Master\Controllers\MasterSyncController::class, 'channelAuth'])->name('channel-auth');
 });
 
-Route::prefix('api/master-sync')->name('api.master.sync.')->group(function () {
+/* versi api dari master-sync/* di atas: sama-sama wajib login (dulu terbuka: tamu bisa memicu sync / soft delete
+   baris master lokal). Listener browser memakai route master.sync.*; tidak ada pemanggil server-ke-server. */
+Route::middleware(['web', 'auth'])->prefix('api/master-sync')->name('api.master.sync.')->group(function () {
     Route::post('sync', [\Bangsamu\Master\Controllers\MasterSyncController::class, 'sync']);
     Route::post('sync-items', [\Bangsamu\Master\Controllers\MasterSyncController::class, 'syncItems']);
     Route::match(['get', 'post'], 'catch-up', [\Bangsamu\Master\Controllers\MasterSyncController::class, 'catchUp']);
@@ -157,13 +159,15 @@ Route::prefix('api')
             ->name('api.user.set_status');
         Route::match(['get', 'post'], 'setUser.php', [\Bangsamu\Master\Controllers\UserController::class, 'syncStatus'])
             ->name('api.user.set_user_legacy');
-
-        /* local user resource */
-        Route::get('users', [\Bangsamu\Master\Controllers\UserController::class, 'index'])
-            ->name('api.user.index');
-        Route::get('users/{id}', [\Bangsamu\Master\Controllers\UserController::class, 'show'])
-            ->name('api.user.show');
     });
+
+/* local user resource: respons berisi email + api_token user, jadi wajib login (dulu di grup api tanpa auth) */
+Route::prefix('api')->middleware(['web', 'auth'])->group(function () {
+    Route::get('users', [\Bangsamu\Master\Controllers\UserController::class, 'index'])
+        ->name('api.user.index');
+    Route::get('users/{id}', [\Bangsamu\Master\Controllers\UserController::class, 'show'])
+        ->name('api.user.show');
+});
 
 /*
  * dropdown select2 / list data master: wajib login (dulu grup api tanpa auth, siapa saja bisa membaca tabel apa pun

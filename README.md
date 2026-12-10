@@ -46,6 +46,9 @@ Paket terpusat Master Data untuk ekosistem aplikasi berbasis Laravel.
   - `GET|POST /master-sync/catch-up` (Catch-up sync event yang terlewat)
   - `GET /master-sync/allowed-tables` (Daftar whitelist tabel yang diizinkan untuk disinkronkan)
   - `POST /master-sync/channel-auth` (Otorisasi channel privat browser)
+  - *Wajib login (sejak v2.4.11, backport v1.2.17)*: semua route di atas memakai `web` + `auth`, termasuk salinannya
+    `api/master-sync/*` yang dulu terbuka (tamu bisa memicu sync / soft delete baris master lokal lewat `action=deleted`).
+    Pemanggil tanpa session dapat 401 JSON / redirect login.
 
 ---
 
@@ -310,8 +313,8 @@ API ini disediakan untuk menerima webhook/cURL dari aplikasi master (`master-dat
 | `GET` / `POST` | `/api/user/set-status` | Endpoint alias |
 | `GET` / `POST` | `/api/setUser.php` | Kompatibilitas URL legacy API |
 | `GET` / `POST` | `/setUser.php` | Kompatibilitas URL legacy root |
-| `GET` | `/api/users` | Daftar user lokal (Cursor Paginated) |
-| `GET` | `/api/users/{id}` | Detail user lokal |
+| `GET` | `/api/users` | Daftar user lokal (Cursor Paginated). Wajib login (middleware `web` + `auth`, sejak v1.2.17) |
+| `GET` | `/api/users/{id}` | Detail user lokal (id atau email). Wajib login (middleware `web` + `auth`, sejak v1.2.17) |
 
 ### Parameter Request
 | Parameter | Tipe | Wajib | Keterangan |
