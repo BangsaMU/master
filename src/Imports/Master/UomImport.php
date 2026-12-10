@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bangsamu\Master\Imports\Master;
 
-use Bangsamu\Master\Models\UoM;
+use Bangsamu\Master\Models\Uom;
 use Bangsamu\Master\Traits\HandlesBatchImportBroadcast;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +52,7 @@ class UomImport implements ToCollection, WithChunkReading, WithEvents, WithHeadi
                     $exists = $this->existingUoms->get($lookupKey);
 
                     if (! $exists) {
-                        $data = new UoM;
+                        $data = new Uom;
                         $data->uom_code = strtoupper($code);
                         $data->uom_name = $name;
                         $data->save();
